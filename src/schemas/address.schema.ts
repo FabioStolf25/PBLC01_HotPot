@@ -1,0 +1,84 @@
+export const addressSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    street: { type: 'string' },
+    number: { type: 'string' },
+    complement: { type: 'string' },
+    neighborhood: { type: 'string' },
+    city: { type: 'string' },
+    state: { type: 'string' },
+    country: { type: 'string' },
+    postalCode: { type: 'string' },
+  },
+} as const;
+
+export const addressBodySchema = {
+  type: 'object',
+  required: ['street', 'number', 'neighborhood', 'city', 'state', 'country', 'postalCode'],
+  properties: {
+    street: { type: 'string' },
+    number: { type: 'string' },
+    complement: { type: 'string' },
+    neighborhood: { type: 'string' },
+    city: { type: 'string' },
+    state: { type: 'string' },
+    country: { type: 'string' },
+    postalCode: { type: 'string' },
+  },
+} as const;
+
+const addressIdParamsSchema = {
+  type: 'object',
+  required: ['id'],
+  properties: {
+    id: { type: 'string' },
+  },
+} as const;
+
+export const getAddressSchema = {
+  schema: {
+    tags: ['Addresses'],
+    summary: 'Lista todos os endereços',
+    response: { 200: { type: 'array', items: addressSchema } },
+  },
+};
+
+export const getAddressByIdSchema = {
+  schema: {
+    tags: ['Addresses'],
+    summary: 'Obtém um endereço pelo ID',
+    params: addressIdParamsSchema,
+    response: { 200: addressSchema },
+  },
+};
+
+export const postAddressSchema = {
+  schema: {
+    tags: ['Addresses'],
+    summary: 'Cria um novo endereço',
+    body: addressBodySchema,
+    response: { 201: addressSchema },
+  },
+};
+
+export const putAddressByIdSchema = {
+  schema: {
+    tags: ['Addresses'],
+    summary: 'Atualiza um endereço pelo ID',
+    params: addressIdParamsSchema,
+    body: addressBodySchema,
+    response: { 200: addressSchema },
+  },
+};
+
+export const deleteAddressByIdSchema = {
+  schema: {
+    tags: ['Addresses'],
+    summary: 'Exclui um endereço pelo ID',
+    params: addressIdParamsSchema,
+    response: { 200: addressSchema },
+  },
+};
+
+export default addressSchema;

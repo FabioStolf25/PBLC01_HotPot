@@ -15,7 +15,7 @@ async function main() {
 		data: { category: 'Cooking', name: 'Culinária', icon: '🍳' },
 	})
 
-	const usuarioPerfilAna = await prisma.user.create({
+	const usuarioAna = await prisma.user.create({
 		data: {
 			name: 'Ana Silva',
 			email: 'ana.silva@hotpot.com',
@@ -23,10 +23,16 @@ async function main() {
 			password: '123456',
 			biometryToken: 'bio_token_ana',
 			type: 'PROFILE',
+			age: 27,
+			cpf: '12345678901',
+			occupation: 'Designer',
+			interests: {
+				connect: [{ id: interesseMusica.id }, { id: interesseCulinaria.id }],
+			},
 		},
 	})
 
-	const usuarioPerfilBruno = await prisma.user.create({
+	const usuarioBruno = await prisma.user.create({
 		data: {
 			name: 'Bruno Costa',
 			email: 'bruno.costa@hotpot.com',
@@ -34,6 +40,12 @@ async function main() {
 			password: '123456',
 			biometryToken: 'bio_token_bruno',
 			type: 'PROFILE',
+			age: 30,
+			cpf: '10987654321',
+			occupation: 'Desenvolvedor',
+			interests: {
+				connect: [{ id: interesseEsportes.id }, { id: interesseMusica.id }],
+			},
 		},
 	})
 
@@ -45,6 +57,8 @@ async function main() {
 			password: '123456',
 			biometryToken: 'bio_token_empresa',
 			type: 'BUSINESS',
+			cnpj: '12345678000199',
+			items: ['Palco', 'Som', 'Iluminação'],
 		},
 	})
 
@@ -52,7 +66,7 @@ async function main() {
 		data: {
 			latitude: -23.55052,
 			longitude: -46.633308,
-			userId: usuarioPerfilAna.id,
+			userId: usuarioAna.id,
 		},
 	})
 
@@ -60,41 +74,7 @@ async function main() {
 		data: {
 			latitude: -23.561684,
 			longitude: -46.655981,
-			userId: usuarioPerfilBruno.id,
-		},
-	})
-
-	const perfilAna = await prisma.userProfile.create({
-		data: {
-			userId: usuarioPerfilAna.id,
-			averageMark: 4.8,
-			age: 27,
-			cpf: '12345678901',
-			occupation: 'Designer',
-			interests: {
-				connect: [{ id: interesseMusica.id }, { id: interesseCulinaria.id }],
-			},
-		},
-	})
-
-	const perfilBruno = await prisma.userProfile.create({
-		data: {
-			userId: usuarioPerfilBruno.id,
-			averageMark: 4.6,
-			age: 30,
-			cpf: '10987654321',
-			occupation: 'Desenvolvedor',
-			interests: {
-				connect: [{ id: interesseEsportes.id }, { id: interesseMusica.id }],
-			},
-		},
-	})
-
-	const perfilEmpresa = await prisma.businessProfile.create({
-		data: {
-			userId: usuarioEmpresa.id,
-			cnpj: '12345678000199',
-			items: ['Palco', 'Som', 'Iluminação'],
+			userId: usuarioBruno.id,
 		},
 	})
 
@@ -105,6 +85,8 @@ async function main() {
 			description: 'Encontro casual com atividades ao ar livre.',
 			status: 'Active',
 			type: 'HANGOUT',
+			privacy: 'Public',
+			guestsLimit: 20,
 			interests: {
 				connect: [{ id: interesseEsportes.id }, { id: interesseMusica.id }],
 			},
@@ -118,12 +100,6 @@ async function main() {
 					number: '1000',
 				},
 			},
-			hangout: {
-				create: {
-					privacy: 'Public',
-					guestsLimit: 20,
-				},
-			},
 		},
 	})
 
@@ -134,6 +110,11 @@ async function main() {
 			description: 'Evento social com comidas e música ao vivo.',
 			status: 'Approved',
 			type: 'SOCIAL',
+			privacy: 'Public',
+			ticketPrice: 75.9,
+			lots: 3,
+			biometryRequired: true,
+			idIntegracaoPagamento: 'PAG-INT-0001',
 			interests: {
 				connect: [{ id: interesseCulinaria.id }, { id: interesseMusica.id }],
 			},
@@ -147,15 +128,6 @@ async function main() {
 					number: '450',
 				},
 			},
-			social: {
-				create: {
-					capacity: 300,
-					ticketPrice: 75.9,
-					lots: 3,
-					biometryRequired: true,
-					idIntegracaoPagamento: 'PAG-INT-0001',
-				},
-			},
 		},
 	})
 
@@ -163,7 +135,7 @@ async function main() {
 		data: {
 			status: 'Pending',
 			date: new Date(),
-			userId: usuarioPerfilAna.id,
+			userId: usuarioAna.id,
 			eventId: eventoSocial.id,
 		},
 	})
@@ -172,8 +144,53 @@ async function main() {
 		data: {
 			status: 'Approved',
 			date: new Date(),
-			userId: usuarioPerfilBruno.id,
+			userId: usuarioBruno.id,
 			eventId: eventoHangout.id,
+		},
+	})
+
+	const notificacaoAna = await prisma.notification.create({
+		data: {
+			title: 'Solicitação de evento',
+			content: 'Sua solicitação para o Festival Gastronômico foi recebida',
+			type: 'Invitation',
+			userId: usuarioAna.id,
+		},
+	})
+
+	const ticketBruno = await prisma.eventTicket.create({
+		data: {
+			code: 'TICKET-001-BRUNO',
+			status: 'Purchased',
+			pricePaid: 75.9,
+			userId: usuarioBruno.id,
+			eventId: eventoHangout.id,
+		},
+	})
+
+	const comentarioAna = await prisma.comment.create({
+		data: {
+			content: 'Adorei o evento, foi incrível!',
+			authorId: usuarioAna.id,
+			eventId: eventoHangout.id,
+		},
+	})
+
+	const avaliacaoBruno = await prisma.review.create({
+		data: {
+			rating: 5,
+			comment: 'Ana foi uma ótima anfitriã!',
+			reviewerId: usuarioBruno.id,
+			reviewedUserId: usuarioAna.id,
+			eventId: eventoHangout.id,
+		},
+	})
+
+	const mensagem = await prisma.message.create({
+		data: {
+			content: 'Olá Ana, tudo bem?',
+			senderId: usuarioBruno.id,
+			receiverId: usuarioAna.id,
 		},
 	})
 
@@ -182,18 +199,20 @@ async function main() {
 		interesseEsportes,
 		interesseMusica,
 		interesseCulinaria,
-		usuarioPerfilAna,
-		usuarioPerfilBruno,
+		usuarioAna,
+		usuarioBruno,
 		usuarioEmpresa,
 		localizacaoAna,
 		localizacaoBruno,
-		perfilAna,
-		perfilBruno,
-		perfilEmpresa,
 		eventoHangout,
 		eventoSocial,
 		solicitacaoAna,
 		solicitacaoBruno,
+		notificacaoAna,
+		ticketBruno,
+		comentarioAna,
+		avaliacaoBruno,
+		mensagem,
 	})
 }
 

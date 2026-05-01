@@ -42,6 +42,7 @@ enum CategoryEnum {
   Camping
   Volunteer
   Networking
+  Others
 }
 
 enum PrivacyEnum {
@@ -59,6 +60,26 @@ enum EventType {
   SOCIAL
 }
 
+enum NotificationType {
+  Invitation
+  Reminder
+  Update
+  Message
+  Payment
+  System
+  EventCancelled
+  EventUpdated
+}
+
+enum TicketStatus {
+  Available
+  Reserved
+  Purchased
+  Used
+  Cancelled
+  Refunded
+}
+
 model User {
   id                 String            @id @default(cuid())
   name               String
@@ -68,40 +89,32 @@ model User {
   biometryToken      String
   type               UserType
 
+  age                Int?
+  cpf                String?           @unique
+  occupation         String?
+
+  cnpj               String?           @unique
+  items              String[]
+
   realTimeLocation   RealTimeLocation?
   joinRequests       JoinRequest[]
-  userProfile        UserProfile?
-  businessProfile    BusinessProfile?
+  interests          Interest[]        @relation("UserInterests")
+  notifications      Notification[]
+  eventTickets       EventTicket[]
+  comments           Comment[]
+  reviewsGiven       Review[]          @relation("ReviewsGiven")
+  reviewsReceived    Review[]          @relation("ReviewsReceived")
+  sentMessages       Message[]         @relation("SentMessages")
+  receivedMessages   Message[]         @relation("ReceivedMessages")
 }
 
 model RealTimeLocation {
   id        String @id @default(cuid())
-  latitude  Float
-  longitude Float
+  latitude  Float?
+  longitude Float?
   userId    String @unique
 
   user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model UserProfile {
-  id          String     @id @default(cuid())
-  userId       String     @unique
-  averageMark Float
-  age         Int
-  cpf         String     @unique
-  occupation  String
-
-  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  interests   Interest[] @relation("UserProfileInterests")
-}
-
-model BusinessProfile {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  cnpj      String   @unique
-  items     String[]
-
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Event {
@@ -115,8 +128,18 @@ model Event {
   address     Address?
   interests   Interest[]    @relation("EventInterests")
   joinRequests JoinRequest[]
-  hangout     Hangout?
-  social      Social?
+  eventTickets EventTicket[]
+  comments     Comment[]
+  reviews      Review[]
+
+
+  privacy     PrivacyEnum?
+  guestsLimit Int?
+
+  ticketPrice           Float?
+  lots                  Int?
+  biometryRequired      Boolean?
+  idIntegracaoPagamento String?
 }
 
 model Address {
@@ -128,29 +151,7 @@ model Address {
   cep      String
   number   String
   eventId  String @unique
-
   event    Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
-}
-
-model Hangout {
-  id          String      @id @default(cuid())
-  eventId     String      @unique
-  privacy     PrivacyEnum
-  guestsLimit Int
-
-  event       Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
-}
-
-model Social {
-  id                    String @id @default(cuid())
-  eventId               String @unique
-  capacity              Int
-  ticketPrice           Float
-  lots                  Int
-  biometryRequired      Boolean
-  idIntegracaoPagamento String
-
-  event                 Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 }
 
 model JoinRequest {
@@ -173,7 +174,85 @@ model Interest {
   name         String
   icon         String
 
-  userProfiles UserProfile[] @relation("UserProfileInterests")
+  users        User[]        @relation("UserInterests")
   events       Event[]       @relation("EventInterests")
 }
+
+model Notification {
+  id        String           @id @default(cuid())
+  title     String
+  content   String
+  readAt    DateTime?
+  type      NotificationType
+  createdAt DateTime         @default(now())
+  userId    String
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model EventTicket {
+  id           String       @id @default(cuid())
+  code         String       @unique
+  status       TicketStatus
+  purchaseDate DateTime     @default(now())
+  pricePaid    Float?
+  userId       String
+  eventId      String
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([eventId])
+  @@unique([userId, eventId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  authorId  String
+  eventId   String
+
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([eventId])
+}
+
+model Review {
+  id             String   @id @default(cuid())
+  rating         Int
+  comment        String?
+  createdAt      DateTime @default(now())
+  reviewerId     String
+  reviewedUserId String
+  eventId        String?
+
+  reviewer       User     @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewedUser   User     @relation("ReviewsReceived", fields: [reviewedUserId], references: [id], onDelete: Cascade)
+  event          Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([reviewerId])
+  @@index([reviewedUserId])
+  @@index([eventId])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  content    String
+  sentAt     DateTime @default(now())
+  senderId   String
+  receiverId String
+
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId])
+  @@index([receiverId])
+}
+
 
