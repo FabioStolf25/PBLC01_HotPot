@@ -40,6 +40,7 @@ export const getAddressSchema = {
   schema: {
     tags: ['Addresses'],
     summary: 'Lista todos os endereços',
+    security: [{ bearerAuth: [] }],
     response: { 200: { type: 'array', items: addressSchema } },
   },
 };
@@ -49,6 +50,7 @@ export const getAddressByIdSchema = {
     tags: ['Addresses'],
     summary: 'Obtém um endereço pelo ID',
     params: addressIdParamsSchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: addressSchema },
   },
 };
@@ -58,6 +60,7 @@ export const postAddressSchema = {
     tags: ['Addresses'],
     summary: 'Cria um novo endereço',
     body: addressBodySchema,
+    security: [{ bearerAuth: [] }],
     response: { 201: addressSchema },
   },
 };
@@ -68,6 +71,7 @@ export const putAddressByIdSchema = {
     summary: 'Atualiza um endereço pelo ID',
     params: addressIdParamsSchema,
     body: addressBodySchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: addressSchema },
   },
 };
@@ -77,6 +81,7 @@ export const deleteAddressByIdSchema = {
     tags: ['Addresses'],
     summary: 'Exclui um endereço pelo ID',
     params: addressIdParamsSchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: addressSchema },
   },
 };

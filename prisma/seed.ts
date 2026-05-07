@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma"
+import argon2 from "argon2"
 
 async function main() {
 	console.log('Iniciando o seed...')
@@ -20,7 +21,7 @@ async function main() {
 			name: 'Ana Silva',
 			email: 'ana.silva@hotpot.com',
 			contactInformation: '+55 11 98888-1111',
-			password: '123456',
+			password: await argon2.hash('123456'),
 			biometryToken: 'bio_token_ana',
 			type: 'PROFILE',
 			age: 27,
@@ -37,7 +38,7 @@ async function main() {
 			name: 'Bruno Costa',
 			email: 'bruno.costa@hotpot.com',
 			contactInformation: '+55 11 97777-2222',
-			password: '123456',
+			password: await argon2.hash('123456'),
 			biometryToken: 'bio_token_bruno',
 			type: 'PROFILE',
 			age: 30,
@@ -54,7 +55,7 @@ async function main() {
 			name: 'Eventos SP LTDA',
 			email: 'contato@eventossp.com',
 			contactInformation: '+55 11 96666-3333',
-			password: '123456',
+			password: await argon2.hash('123456'),
 			biometryToken: 'bio_token_empresa',
 			type: 'BUSINESS',
 			cnpj: '12345678000199',

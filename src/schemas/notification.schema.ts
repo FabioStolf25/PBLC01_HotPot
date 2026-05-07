@@ -34,6 +34,7 @@ export const getNotificationsSchema = {
   schema: {
     tags: ["Notifications"],
     summary: "List all notifications",
+    security: [{ bearerAuth: [] }],
     response: { 200: { type: "array", items: notificationSchema } },
   },
 };
@@ -43,6 +44,7 @@ export const getNotificationByIdSchema = {
     tags: ["Notifications"],
     summary: "Get a notification by ID",
     params: notificationIdParamsSchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: notificationSchema },
   },
 };
@@ -52,6 +54,7 @@ export const postNotificationSchema = {
     tags: ["Notifications"],
     summary: "Create a new notification",
     body: notificationBodySchema,
+    security: [{ bearerAuth: [] }],
     response: { 201: notificationSchema },
   },
 };
@@ -62,6 +65,7 @@ export const putNotificationByIdSchema = {
     summary: "Update a notification by ID",
     params: notificationIdParamsSchema,
     body: notificationBodySchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: notificationSchema },
   },
 };
@@ -71,6 +75,7 @@ export const deleteNotificationByIdSchema = {
     tags: ["Notifications"],
     summary: "Delete a notification by ID",
     params: notificationIdParamsSchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: notificationSchema },
   },
 };

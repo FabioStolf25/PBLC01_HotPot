@@ -28,6 +28,7 @@ export const getInterestsSchema = {
   schema: {
     tags: ['Interests'],
     summary: 'List all interests',
+    security: [{ bearerAuth: [] }],
     response: { 200: { type: 'array', items: interestSchema } },
   },
 };
@@ -37,6 +38,7 @@ export const getInterestByIdSchema = {
     tags: ['Interests'],
     summary: 'Get an interest by ID',
     params: interestIdParamsSchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: interestSchema },
   },
 };
@@ -46,6 +48,7 @@ export const postInterestSchema = {
     tags: ['Interests'],
     summary: 'Create a new interest',
     body: interestBodySchema,
+    security: [{ bearerAuth: [] }],
     response: { 201: interestSchema },
   },
 };
@@ -56,6 +59,7 @@ export const putInterestByIdSchema = {
     summary: 'Update an interest by ID',
     params: interestIdParamsSchema,
     body: interestBodySchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: interestSchema },
   },
 };
@@ -65,6 +69,7 @@ export const deleteInterestByIdSchema = {
     tags: ['Interests'],
     summary: 'Delete an interest by ID',
     params: interestIdParamsSchema,
+    security: [{ bearerAuth: [] }],
     response: { 200: interestSchema },
   },
 };
