@@ -3,7 +3,7 @@ import argon2 from "argon2"
 
 async function main() {
 	console.log('Iniciando o seed...')
-
+	const senhaHash = await argon2.hash('123456');
 	const interesseEsportes = await prisma.interest.create({
 		data: { category: 'Sports', name: 'Futebol', icon: '⚽' },
 	})
@@ -21,7 +21,7 @@ async function main() {
 			name: 'Ana Silva',
 			email: 'ana.silva@hotpot.com',
 			contactInformation: '+55 11 98888-1111',
-			password: await argon2.hash('123456'),
+			password: senhaHash,
 			biometryToken: 'bio_token_ana',
 			type: 'PROFILE',
 			age: 27,
@@ -38,7 +38,7 @@ async function main() {
 			name: 'Bruno Costa',
 			email: 'bruno.costa@hotpot.com',
 			contactInformation: '+55 11 97777-2222',
-			password: await argon2.hash('123456'),
+			password: senhaHash,
 			biometryToken: 'bio_token_bruno',
 			type: 'PROFILE',
 			age: 30,
@@ -55,7 +55,7 @@ async function main() {
 			name: 'Eventos SP LTDA',
 			email: 'contato@eventossp.com',
 			contactInformation: '+55 11 96666-3333',
-			password: await argon2.hash('123456'),
+			password: senhaHash,
 			biometryToken: 'bio_token_empresa',
 			type: 'BUSINESS',
 			cnpj: '12345678000199',
