@@ -21,6 +21,18 @@ await app.register(cors, {
   origin: "*",
   methods: "*",
 });
+await app.register(cors, {
+  origin: (origin, cb) => {
+    if (!origin || origin === 'http://localhost:5173' || origin === 'http://localhost:3000') {
+      cb(null, true)
+      return
+    }
+    cb(new Error("Not allowed"), false)
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+})
 
 await app.register(fastifySwagger, {
   openapi: {
@@ -62,20 +74,20 @@ app.register(authRoutes, { prefix: "/auth" });
 const PUBLIC_ROUTES = ["/auth/login", "/docs", "/docs/"];
 
 app.addHook("onRequest", async (request, reply) => {
-  if (!request.url) {
-    reply.code(400).send({ error: "Bad Request" });
+  if (!request.url) return reply.code(400).send({ error: "Bad Request" });
+  
+  const url = request.url!.split("?")[0] ?? request.url!;
+  
+  // Permite rotas públicas, docs e a rota POST de criação de usuário
+  if (
+    PUBLIC_ROUTES.includes(url) || 
+    url.startsWith("/docs") || 
+    (url === "/user" && request.method === "POST") // <-- Libera o cadastro
+  ) {
     return;
   }
-  const url = request.url!.split("?")[0] ?? request.url!; // ignora query string
-  // Permite rotas públicas e tudo que começa com /docs (ex: /docs/static/...)
-  if (PUBLIC_ROUTES.includes(url) || url.startsWith("/docs")) {
-    return;
-  }
-  // Sua lógica aqui (ex: validar JWT)
-  const token = request.headers.authorization;
-  if (!token) {
-    reply.code(401).send({ error: "Unauthorized" });
-  }
+  
+  await authMiddleware(request, reply);
 });
 
 const start = async () => {

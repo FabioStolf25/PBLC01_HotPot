@@ -1,4 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
+import argon2 from "argon2";
+import crypto from "node:crypto";
 import { UserRepository } from "../repositories/UserRepository.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
@@ -13,9 +15,25 @@ export class UserController {
     }>,
     reply: FastifyReply,
   ) => {
-    const user = request.body;
-    const json = await this.userRepository.create(user);
-    reply.status(201).send(json);
+    const { password, biometryToken, type, items, ...rest } = request.body;
+
+    const hashedPassword = await argon2.hash(password);
+
+    const data: Prisma.UserCreateInput = {
+      ...rest,
+      password: hashedPassword,
+      biometryToken: biometryToken ?? crypto.randomUUID(),
+      type: type ?? "PROFILE",
+      items: items ?? [],
+    };
+
+    try {
+      const { password: _password, ...json } =
+        await this.userRepository.create(data);
+      reply.status(201).send(json);
+    } catch (error) {
+      reply.status(409).send({ message: "Email, CPF ou CNPJ já cadastrado." });
+    }
   };
 
   // GET /usuarios
