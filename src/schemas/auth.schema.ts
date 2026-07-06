@@ -1,8 +1,9 @@
 const loginSchema = {
   type: "object",
+  required: ["email", "password"],
   properties: {
-    nome: { type: "string" },
-    senha: { type: "string" },
+    email: { type: "string", format: "email" },
+    password: { type: "string" },
   },
 } as const;
 const loginResponseSchema = {

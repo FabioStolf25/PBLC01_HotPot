@@ -1,6 +1,6 @@
-import { prisma} from '../../lib/prisma.js';
+import { prisma } from '../../lib/prisma.js';
 
-export const findUserByName = async (name: string) =>
+export const findUserByEmail = async (email: string) =>
 {
- return prisma.user.findUnique({ where: { name } });
+ return prisma.user.findUnique({ where: { email } });
 };

@@ -31,15 +31,7 @@ export const userSchema = {
 
 export const userBodySchema = {
   type: "object",
-  required: [
-    "name",
-    "email",
-    "contactInformation",
-    "password",
-    "biometryToken",
-    "type",
-    "items",
-  ],
+  required: ["name", "email", "contactInformation", "password"],
   properties: {
     name: { type: "string" },
     email: { type: "string", format: "email" },
