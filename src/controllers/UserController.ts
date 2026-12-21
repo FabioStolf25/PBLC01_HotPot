@@ -38,8 +38,10 @@ export class UserController {
 
   // GET /usuarios
   get = async (_request: FastifyRequest, reply: FastifyReply) => {
-    const json = await this.userRepository.findAll();
-    reply.status(200).send(json);
+    const users = await this.userRepository.findAll();
+    reply.status(200).send(
+      users.map(({ password: _password, ...user }) => user),
+    );
   };
 
   // GET /usuarios/{id}
@@ -52,7 +54,8 @@ export class UserController {
     const { id } = request.params;
     const json = await this.userRepository.findById(id);
     if (json) {
-      reply.status(200).send(json);
+      const { password: _password, ...user } = json;
+      reply.status(200).send(user);
     } else {
       reply.status(404).send({ message: "User not found" });
     }
@@ -67,11 +70,16 @@ export class UserController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
-    const data = request.body;
+    const { password, ...rest } = request.body;
+
+    const data: Prisma.UserUpdateInput = password
+      ? { ...rest, password: await argon2.hash(password as string) }
+      : rest;
 
     try {
       const json = await this.userRepository.update(id, data);
-      reply.status(200).send(json);
+      const { password: _password, ...user } = json;
+      reply.status(200).send(user);
     } catch (error) {
       reply.status(404).send({ message: "User not found" });
     }
@@ -88,7 +96,8 @@ export class UserController {
     const json = await this.userRepository.delete(id);
 
     if (json) {
-      reply.status(200).send(json);
+      const { password: _password, ...user } = json;
+      reply.status(200).send(user);
     } else {
       reply.status(404).send({ message: "User not found" });
     }

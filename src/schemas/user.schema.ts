@@ -49,6 +49,24 @@ export const userBodySchema = {
   },
 } as const;
 
+export const userUpdateBodySchema = {
+  type: "object",
+  properties: {
+    name: { type: "string" },
+    email: { type: "string", format: "email" },
+    contactInformation: { type: "string" },
+    password: { type: "string" },
+    type: { type: "string" },
+
+    age: { type: "integer" },
+    cpf: { type: "string" },
+    occupation: { type: "string" },
+
+    cnpj: { type: "string" },
+    items: { type: "array", items: { type: "string" } },
+  },
+} as const;
+
 const userIdParamsSchema = {
   type: "object",
   required: ["id"],
@@ -91,7 +109,7 @@ export const putUserByIdSchema = {
     tags: ["Users"],
     summary: "Atualiza um usuário pelo ID",
     params: userIdParamsSchema,
-    body: userBodySchema,
+    body: userUpdateBodySchema,
     security: [{ bearerAuth: [] }],
     response: { 200: userSchema },
   },

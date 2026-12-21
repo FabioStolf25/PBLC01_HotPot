@@ -18,10 +18,6 @@ import { authMiddleware } from "./middleware/middleware.js";
 
 const app = Fastify({ logger: true });
 await app.register(cors, {
-  origin: "*",
-  methods: "*",
-});
-await app.register(cors, {
   origin: (origin, cb) => {
     if (!origin || origin === 'http://localhost:5173' || origin === 'http://localhost:3000') {
       cb(null, true)
@@ -82,7 +78,7 @@ app.addHook("onRequest", async (request, reply) => {
   if (
     PUBLIC_ROUTES.includes(url) || 
     url.startsWith("/docs") || 
-    (url === "/user" && request.method === "POST") // <-- Libera o cadastro
+    (url === "/user/users" && request.method === "POST") // <-- Libera o cadastro
   ) {
     return;
   }
