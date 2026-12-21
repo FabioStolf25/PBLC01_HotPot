@@ -44,5 +44,7 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
     
-  }
+  },
+  // O front-end tem o seu proprio tsconfig
+  "exclude": ["node_modules", "front_hot_pot"]
 }

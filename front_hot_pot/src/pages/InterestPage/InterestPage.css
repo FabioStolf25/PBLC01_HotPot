@@ -1,0 +1,8 @@
+.interest-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e2cc0b 0%, #fbffc9 100%);
+  font-family: Arial, sans-serif;
+}

@@ -1,0 +1,42 @@
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.12);
+}
+
+.login-form h1,
+.login-form h5 {
+  margin: 0;
+  text-align: center;
+  color: #222;
+}
+
+.login-form .MuiTextField-root {
+  width: 100%;
+}
+
+.login-form .MuiFormHelperText-root {
+  color: #000;
+}
+
+.login-form .MuiButton-root {
+  margin-top: 8px;
+  padding: 0.85rem 1.2rem;
+  background: #e2cc0b;
+  color: #111;
+}
+
+.login-form .MuiButton-root:hover {
+  background: #d2b108;
+}
+
+.login-form .MuiInputBase-root {
+  background: #fff;
+}
