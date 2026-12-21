@@ -1,0 +1,10 @@
+import { LoginForm } from "../../components/LoginForm/LoginForm";
+import "./LoginPage.css";
+
+export const LoginPage = () => {
+  return (
+    <div className="login-page">
+      <LoginForm />
+    </div>
+  );
+};
