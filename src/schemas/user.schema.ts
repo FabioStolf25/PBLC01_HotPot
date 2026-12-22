@@ -5,8 +5,6 @@ export const userSchema = {
     name: { type: "string" },
     email: { type: "string", format: "email" },
     contactInformation: { type: "string" },
-    password: { type: "string" },
-    biometryToken: { type: "string" },
     type: { type: "string" },
 
     age: { type: "integer" },
@@ -31,6 +29,7 @@ export const userSchema = {
 
 export const userBodySchema = {
   type: "object",
+  additionalProperties: false,
   required: ["name", "email", "contactInformation", "password"],
   properties: {
     name: { type: "string" },
@@ -51,6 +50,7 @@ export const userBodySchema = {
 
 export const userUpdateBodySchema = {
   type: "object",
+  additionalProperties: false,
   properties: {
     name: { type: "string" },
     email: { type: "string", format: "email" },

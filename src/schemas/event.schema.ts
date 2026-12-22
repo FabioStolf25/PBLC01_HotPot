@@ -11,17 +11,19 @@ export const eventSchema = {
     address: { type: "object", nullable: true },
     interests: { type: "array", items: { type: "string" } },
 
-    privacy: { type: "string" },
-    guestsLimit: { type: "integer" },
+    privacy: { type: "string", nullable: true },
+    guestsLimit: { type: "integer", nullable: true },
 
-    ticketPrice: { type: "number" },
-    lots: { type: "integer" },
-    biometryRequired: { type: "boolean" },
+    ticketPrice: { type: "number", nullable: true },
+    lots: { type: "integer", nullable: true },
+    biometryRequired: { type: "boolean", nullable: true },
+    organizerId: { type: "string", nullable: true },
   },
 } as const;
 
 export const eventBodySchema = {
   type: "object",
+  additionalProperties: false,
   required: ["title", "date", "description", "status", "type"],
   properties: {
     title: { type: "string" },
@@ -29,6 +31,27 @@ export const eventBodySchema = {
     description: { type: "string" },
     status: { type: "string" },
     type: { type: "string" },
+
+    privacy: { type: "string", nullable: true },
+    guestsLimit: { type: "integer", nullable: true },
+    ticketPrice: { type: "number", nullable: true },
+    lots: { type: "integer", nullable: true },
+    biometryRequired: { type: "boolean", nullable: true },
+    idIntegracaoPagamento: { type: "string", nullable: true },
+
+    address: {
+      type: "object",
+      additionalProperties: false,
+      properties: { create: { type: "object" } },
+    },
+    interests: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        connect: { type: "array", items: { type: "object" } },
+        disconnect: { type: "array", items: { type: "object" } },
+      },
+    },
   },
 } as const;
 

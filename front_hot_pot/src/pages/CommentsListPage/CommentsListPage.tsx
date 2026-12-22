@@ -205,18 +205,22 @@ export const CommentsListPage = () => {
                         : new Date(comment.createdAt).toLocaleString("pt-BR")}
                     </TableCell>
                     <TableCell align="right">
-                      <IconButton
-                        aria-label="Editar"
-                        onClick={() => setEditing(comment)}
-                      >
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton
-                        aria-label="Remover"
-                        onClick={() => setDeletingId(comment.id)}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
+                      {user && comment.authorId === user.id && (
+                        <>
+                          <IconButton
+                            aria-label="Editar"
+                            onClick={() => setEditing(comment)}
+                          >
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton
+                            aria-label="Remover"
+                            onClick={() => setDeletingId(comment.id)}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

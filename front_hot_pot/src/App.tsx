@@ -6,6 +6,7 @@ import { LoginPage } from "./pages/LoginPage/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage/RegisterPage";
 import { HomePage } from "./pages/HomePage/HomePage";
 import { EventsListPage } from "./pages/EventsListPage/EventsListPage";
+import { EventDetailsPage } from "./pages/EventDetailsPage/EventDetailsPage";
 import { EventPage } from "./pages/EventPage/EventPage";
 import { CommentsListPage } from "./pages/CommentsListPage/CommentsListPage";
 import { InterestsListPage } from "./pages/InterestsListPage/InterestsListPage";
@@ -41,6 +42,14 @@ function App() {
               element={
                 <PrivateRoute>
                   <EventPage />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/eventos/:id"
+              element={
+                <PrivateRoute>
+                  <EventDetailsPage />
                 </PrivateRoute>
               }
             />

@@ -10,11 +10,10 @@ export const realTimeLocationSchema = {
 
 export const realTimeLocationBodySchema = {
   type: "object",
-  required: ["userId"],
+  additionalProperties: false,
   properties: {
     latitude: { type: "number" },
     longitude: { type: "number" },
-    userId: { type: "string" },
   },
 } as const;
 

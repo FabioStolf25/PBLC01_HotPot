@@ -11,11 +11,19 @@ export const messageSchema = {
 
 export const messageBodySchema = {
   type: "object",
-  required: ["content", "senderId", "receiverId"],
+  additionalProperties: false,
+  required: ["content", "receiverId"],
   properties: {
     content: { type: "string" },
-    senderId: { type: "string" },
     receiverId: { type: "string" },
+  },
+} as const;
+
+export const messageUpdateBodySchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    content: { type: "string" },
   },
 } as const;
 
@@ -60,7 +68,7 @@ export const putMessageByIdSchema = {
     summary: "Update a message by ID",
     params: messageIdParamsSchema,
     security: [{ bearerAuth: [] }],
-    body: messageBodySchema,
+    body: messageUpdateBodySchema,
     response: { 200: messageSchema },
   },
 };

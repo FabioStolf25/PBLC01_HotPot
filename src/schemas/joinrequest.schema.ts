@@ -11,13 +11,14 @@ export const joinRequestSchema = {
 
 export const joinRequestBodySchema = {
   type: "object",
-  required: ["status", "date", "userId", "eventId"],
-  properties: {
-    status: { type: "string" },
-    date: { type: "string", format: "date-time" },
-    userId: { type: "string" },
-    eventId: { type: "string" },
-  },
+  required: ["eventId"],
+  properties: { eventId: { type: "string" } },
+} as const;
+
+export const joinRequestDecisionSchema = {
+  type: "object",
+  required: ["status"],
+  properties: { status: { type: "string", enum: ["Approved", "Declined"] } },
 } as const;
 
 const joinRequestIdParamsSchema = {
@@ -58,9 +59,9 @@ export const postJoinRequestSchema = {
 export const putJoinRequestByIdSchema = {
   schema: {
     tags: ["JoinRequests"],
-    summary: "Update a join request by ID",
+    summary: "Approve or decline a pending join request (organizer only)",
     params: joinRequestIdParamsSchema,
-    body: joinRequestBodySchema,
+    body: joinRequestDecisionSchema,
     security: [{ bearerAuth: [] }],
     response: { 200: joinRequestSchema },
   },

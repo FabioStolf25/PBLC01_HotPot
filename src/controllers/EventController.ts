@@ -1,6 +1,14 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { EventRepository } from '../repositories/EventRepository.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { currentUserId } from '../utils/currentUser.js';
+
+// O organizador nunca vem do corpo da requisição
+const withoutOrganizer = <T extends object>(body: T) => {
+    const { organizer, organizerId, ...data } =
+        body as T & { organizer?: unknown; organizerId?: unknown };
+    return data;
+};
 
 export class EventController {
     //use funções de seta para manter contexto do atributo
@@ -11,7 +19,12 @@ export class EventController {
             request: FastifyRequest<{ 
             Body: Prisma.EventCreateInput }>,
             reply: FastifyReply) => {
-        const event = request.body;
+        // Quem cria o evento é o organizador
+        const organizerId = currentUserId(request);
+        const event = {
+            ...withoutOrganizer(request.body),
+            organizer: { connect: { id: organizerId } },
+        } as Prisma.EventCreateInput;
         const json = await this.eventRepository.create(event);
         reply.status(201).send(json);
     };
@@ -45,9 +58,17 @@ export class EventController {
             Body: Prisma.EventUpdateInput}>,
             reply: FastifyReply) => {
         const { id } = request.params;
+        const current = await this.eventRepository.findById(id);
+        if (!current) {
+            return reply.status(404).send({ message: 'Event not found' });
+        }
+        if (current.organizerId !== currentUserId(request)) {
+            return reply.status(403).send({ message: 'Somente o organizador pode alterar este evento.' });
+        }
 
         try {
-            const json = await this.eventRepository.update(id, request.body);
+            const data = withoutOrganizer(request.body) as Prisma.EventUpdateInput;
+            const json = await this.eventRepository.update(id, data);
             reply.status(200).send(json);
         } catch (error) {
             reply.status(404).send({ message: 'Event not found' });
@@ -60,6 +81,13 @@ export class EventController {
             Params: { id: string } }>,
             reply: FastifyReply) => {
         const { id } = request.params;
+        const current = await this.eventRepository.findById(id);
+        if (!current) {
+            return reply.status(404).send({ message: 'Event not found' });
+        }
+        if (current.organizerId !== currentUserId(request)) {
+            return reply.status(403).send({ message: 'Somente o organizador pode alterar este evento.' });
+        }
         const json = await this.eventRepository.delete(id);
 
         if (json) {

@@ -11,11 +11,19 @@ export const commentSchema = {
 
 export const commentBodySchema = {
   type: "object",
-  required: ["content", "authorId", "eventId"],
+  additionalProperties: false,
+  required: ["content", "eventId"],
   properties: {
     content: { type: "string" },
-    authorId: { type: "string" },
     eventId: { type: "string" },
+  },
+} as const;
+
+export const commentUpdateBodySchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    content: { type: "string" },
   },
 } as const;
 
@@ -61,7 +69,7 @@ export const putCommentByIdSchema = {
     tags: ["Comments"],
     summary: "Atualiza um comentário pelo ID",
     params: commentIdParamsSchema,
-    body: commentBodySchema,
+    body: commentUpdateBodySchema,
     security: [{ bearerAuth: [] }],
     response: { 200: commentSchema },
   },

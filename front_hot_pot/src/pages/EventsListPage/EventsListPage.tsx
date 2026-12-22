@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
   Alert,
   Box,
@@ -9,6 +10,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  Link,
   MenuItem,
   Paper,
   Snackbar,
@@ -28,6 +30,7 @@ import { PageHeader } from "../../components/PageHeader/PageHeader";
 import { ConfirmDialog } from "../../components/ConfirmDialog/ConfirmDialog";
 import { EventForm, type EventFormData } from "../../components/EventForm/EventForm";
 import { useCrudList } from "../../hooks/useCrudList";
+import { useAuth } from "../../auth/AuthContext";
 import api from "../../api/axios";
 import "./EventsListPage.css";
 
@@ -39,6 +42,7 @@ interface EventItem {
   status: string;
   type: string;
   privacy?: string | null;
+  organizerId?: string | null;
 }
 
 const statusOptions = ["Pending", "Approved", "Declined", "Active", "Inactive"];
@@ -54,6 +58,8 @@ function toDatetimeLocal(iso: string): string {
 
 export const EventsListPage = () => {
   const basePath = "/event/events";
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const { items, loading, error, fetchAll, fetchById, update, remove } =
     useCrudList<EventItem>(basePath);
 
@@ -192,9 +198,23 @@ export const EventsListPage = () => {
               </TableHead>
               <TableBody>
                 {rows.map((event) => (
-                  <TableRow key={event.id}>
+                  <TableRow
+                    key={event.id}
+                    hover
+                    onClick={() => navigate(`/eventos/${event.id}`)}
+                    sx={{ cursor: "pointer" }}
+                  >
                     <TableCell>{event.id}</TableCell>
-                    <TableCell>{event.title}</TableCell>
+                    <TableCell>
+                      <Link
+                        component={RouterLink}
+                        to={`/eventos/${event.id}`}
+                        color="inherit"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {event.title}
+                      </Link>
+                    </TableCell>
                     <TableCell>
                       {Number.isNaN(new Date(event.date).getTime())
                         ? event.date
@@ -202,19 +222,26 @@ export const EventsListPage = () => {
                     </TableCell>
                     <TableCell>{event.status}</TableCell>
                     <TableCell>{event.type}</TableCell>
-                    <TableCell align="right">
-                      <IconButton
-                        aria-label="Editar"
-                        onClick={() => setEditing(event)}
-                      >
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton
-                        aria-label="Remover"
-                        onClick={() => setDeletingId(event.id)}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
+                    <TableCell
+                      align="right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {user && event.organizerId === user.id && (
+                        <>
+                          <IconButton
+                            aria-label="Editar"
+                            onClick={() => setEditing(event)}
+                          >
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton
+                            aria-label="Remover"
+                            onClick={() => setDeletingId(event.id)}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
