@@ -61,6 +61,7 @@ CREATE TABLE "Event" (
     "lots" INTEGER,
     "biometryRequired" BOOLEAN,
     "idIntegracaoPagamento" TEXT,
+    "organizerId" TEXT,
 
     CONSTRAINT "Event_pkey" PRIMARY KEY ("id")
 );
@@ -190,6 +191,9 @@ CREATE UNIQUE INDEX "User_cnpj_key" ON "User"("cnpj");
 CREATE UNIQUE INDEX "RealTimeLocation_userId_key" ON "RealTimeLocation"("userId");
 
 -- CreateIndex
+CREATE INDEX "Event_organizerId_idx" ON "Event"("organizerId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Address_eventId_key" ON "Address"("eventId");
 
 -- CreateIndex
@@ -242,6 +246,9 @@ CREATE INDEX "_UserInterests_B_index" ON "_UserInterests"("B");
 
 -- AddForeignKey
 ALTER TABLE "RealTimeLocation" ADD CONSTRAINT "RealTimeLocation_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Event" ADD CONSTRAINT "Event_organizerId_fkey" FOREIGN KEY ("organizerId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Address" ADD CONSTRAINT "Address_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "Event"("id") ON DELETE CASCADE ON UPDATE CASCADE;
