@@ -73,7 +73,7 @@ Crie uma conta em `http://localhost:5173/cadastro` ou use um usuário de exemplo
 A inteligência artificial foi usada neste projeto para:
 
 - unir os projetos de back-end e front-end, antes separados, no mesmo repositório;
-- criar a página inicial, com header, footer e carrossel de fotos, e a página do evento, com inscrição, aprovação de pedidos em eventos privados e comentários;
+- criar a página inicial e a página do evento;
 - criar a proteção de dados da API, descrita abaixo;
 - auxiliar na escrita deste README.
 
