@@ -5,7 +5,7 @@ import { siteInfo } from "../../config/siteInfo";
 import "./SiteFooter.css";
 
 export const SiteFooter = () => {
-  const { email, phone, githubUrl, linkedinUrl } = siteInfo;
+  const { email, githubUrl, linkedinUrl } = siteInfo;
 
   return (
     <footer className="site-footer">
@@ -17,10 +17,8 @@ export const SiteFooter = () => {
         <section>
           <h2>Contato</h2>
           <p>
-            E-mail:{" "}
-            {email ? <a href={`mailto:${email}`}>{email}</a> : "a definir"}
+            E-mail: <a href={`mailto:${email}`}>{email}</a>
           </p>
-          <p>Telefone: {phone ?? "a definir"}</p>
         </section>
         <section>
           <h2>Mais no site</h2>
@@ -44,20 +42,14 @@ export const SiteFooter = () => {
             </a>
           </p>
           <p>
-            {linkedinUrl ? (
-              <a
-                className="site-footer-social"
-                href={linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <LinkedInIcon /> LinkedIn
-              </a>
-            ) : (
-              <span className="site-footer-social">
-                <LinkedInIcon /> LinkedIn: a definir
-              </span>
-            )}
+            <a
+              className="site-footer-social"
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <LinkedInIcon /> LinkedIn
+            </a>
           </p>
         </section>
       </div>
