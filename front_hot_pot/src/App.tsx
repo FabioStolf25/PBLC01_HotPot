@@ -7,6 +7,7 @@ import { RegisterPage } from "./pages/RegisterPage/RegisterPage";
 import { HomePage } from "./pages/HomePage/HomePage";
 import { EventsListPage } from "./pages/EventsListPage/EventsListPage";
 import { EventDetailsPage } from "./pages/EventDetailsPage/EventDetailsPage";
+import { EventPage } from "./pages/EventPage/EventPage";
 import { CommentsListPage } from "./pages/CommentsListPage/CommentsListPage";
 import { InterestsListPage } from "./pages/InterestsListPage/InterestsListPage";
 import { ProfilePage } from "./pages/ProfilePage/ProfilePage";
@@ -33,6 +34,14 @@ function App() {
               element={
                 <PrivateRoute>
                   <EventsListPage />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/eventos/novo"
+              element={
+                <PrivateRoute>
+                  <EventPage />
                 </PrivateRoute>
               }
             />

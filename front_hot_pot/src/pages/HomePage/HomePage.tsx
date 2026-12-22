@@ -1,72 +1,79 @@
-import { Box, Button, IconButton, Stack, Typography } from "@mui/material";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
-import { useNavigate } from "react-router-dom";
+import { Box, Button, Typography } from "@mui/material";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
-import { useThemeMode } from "../../theme/ThemeContext";
+import { SiteHeader } from "../../components/SiteHeader/SiteHeader";
+import { SiteFooter } from "../../components/SiteFooter/SiteFooter";
+import { PhotoCarousel } from "../../components/PhotoCarousel/PhotoCarousel";
+import { homePhotos } from "./homePhotos";
 import "./HomePage.css";
 
-const sections = [
-  { label: "Eventos", path: "/eventos" },
-  { label: "Comentários", path: "/comentarios" },
-  { label: "Interesses", path: "/interesses" },
-  { label: "Perfil", path: "/perfil" },
+const steps = [
+  {
+    title: "Encontre um evento",
+    text: "Veja os encontros disponíveis e escolha um que combine com os seus hobbies.",
+  },
+  {
+    title: "Participe",
+    text: "Abra o evento para conhecer os detalhes e pedir a sua inscrição.",
+  },
+  {
+    title: "Crie o seu",
+    text: "Não achou o que procurava? Cadastre um evento e reúna o seu grupo.",
+  },
 ];
 
 export const HomePage = () => {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const { isDark, toggleTheme } = useThemeMode();
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
+  const { user } = useAuth();
 
   return (
-    <Box
-      className="home-page"
-      sx={{
-        background: isDark
-          ? "linear-gradient(135deg, #1f1f1f 0%, #3a3a3a 100%)"
-          : "linear-gradient(135deg, #e2cc0b 0%, #fbffc9 100%)",
-      }}
-    >
-      <Box className="home-card" sx={{ bgcolor: "background.paper" }}>
-        <IconButton
-          onClick={toggleTheme}
-          aria-label="Alternar tema claro/escuro"
-          sx={{ alignSelf: "flex-end", mb: 1 }}
-        >
-          {isDark ? <LightModeIcon /> : <DarkModeIcon />}
-        </IconButton>
-        <Typography variant="h4" component="h1" align="center" gutterBottom>
-          Bem-vindo{user?.name ? `, ${user.name}` : ""}!
-        </Typography>
-        <Typography variant="body1" align="center" sx={{ mb: 4 }}>
-          O que você gostaria de gerenciar?
-        </Typography>
-        <Stack spacing={2} sx={{ width: "100%" }}>
-          {sections.map((section) => (
+    <Box className="home-page" sx={{ bgcolor: "background.default" }}>
+      <SiteHeader />
+      <main className="home-content">
+        <div className="home-intro">
+          <Typography variant="h3" component="h1">
+            Bem-vindo{user?.name ? `, ${user.name}` : ""}!
+          </Typography>
+          <Typography variant="h6" component="p" color="text.secondary">
+            O HotPot aproxima pessoas com hobbies parecidos em pequenos
+            encontros.
+          </Typography>
+        </div>
+
+        <PhotoCarousel photos={homePhotos} label="Fotos de encontros" />
+
+        <section className="home-about">
+          <div>
+            <Typography variant="h4" component="h2" gutterBottom>
+              Sobre o site
+            </Typography>
+            <Typography sx={{ mb: 3, lineHeight: 1.7 }}>
+              Ter um hobby é bom, e dividir esse hobby com alguém é melhor
+              ainda. Aqui você encontra gente que gosta de cozinhar, jogar,
+              fazer trilha, ouvir música ou ler, e combina de se ver
+              pessoalmente em grupos pequenos.
+            </Typography>
             <Button
-              key={section.path}
+              component={Link}
+              to="/eventos"
               variant="contained"
               size="large"
-              onClick={() => navigate(section.path)}
             >
-              {section.label}
+              Ver eventos disponíveis
             </Button>
-          ))}
-        </Stack>
-        <Button
-          variant="text"
-          color="info"
-          sx={{ mt: 3 }}
-          onClick={handleLogout}
-        >
-          Sair
-        </Button>
-      </Box>
+          </div>
+          <ol className="home-steps">
+            {steps.map((step) => (
+              <li key={step.title}>
+                <Typography variant="h6" component="h3">
+                  {step.title}
+                </Typography>
+                <Typography color="text.secondary">{step.text}</Typography>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </main>
+      <SiteFooter />
     </Box>
   );
 };
