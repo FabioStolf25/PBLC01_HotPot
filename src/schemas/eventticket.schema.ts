@@ -13,13 +13,23 @@ export const eventTicketSchema = {
 
 export const eventTicketBodySchema = {
   type: "object",
-  required: ["eventId", "userId", "status"],
+  additionalProperties: false,
+  required: ["eventId", "status"],
   properties: {
     code: { type: "string" },
     status: { type: "string" },
     pricePaid: { type: "number" },
-    userId: { type: "string" },
     eventId: { type: "string" },
+  },
+} as const;
+
+export const eventTicketUpdateBodySchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    code: { type: "string" },
+    status: { type: "string" },
+    pricePaid: { type: "number" },
   },
 } as const;
 
@@ -64,7 +74,7 @@ export const putEventTicketByIdSchema = {
     summary: "Update an event ticket by ID",
         security: [{ bearerAuth: [] }],
     params: eventTicketIdParamsSchema,
-    body: eventTicketBodySchema,
+    body: eventTicketUpdateBodySchema,
     response: { 200: eventTicketSchema },
   },
 };

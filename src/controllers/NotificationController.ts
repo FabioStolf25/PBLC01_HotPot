@@ -1,4 +1,5 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
+import { currentUserId } from '../utils/currentUser.js';
 import { NotificationRepository } from '../repositories/NotificationRepository.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 
@@ -8,18 +9,21 @@ export class NotificationController {
     // POST /eventos
     post = async (
             request: FastifyRequest<{ 
-            Body: Prisma.NotificationCreateInput }>,
+            Body: Prisma.NotificationUncheckedCreateInput }>,
             reply: FastifyReply) => {
         const notification = request.body;
-        const json = await this.NotificationRepository.create(notification);
+        const json = await this.NotificationRepository.create({
+            ...notification,
+            userId: currentUserId(request),
+        });
         reply.status(201).send(json);
     };
 
     // GET /poderes
     get = async (
-            _request: FastifyRequest,
+            request: FastifyRequest,
             reply: FastifyReply) => {
-        const json = await this.NotificationRepository.findAll();
+        const json = await this.NotificationRepository.findAllByUser(currentUserId(request));
         reply.status(200).send(json);
     };
 
@@ -30,7 +34,7 @@ export class NotificationController {
             reply: FastifyReply) => {
         const { id } = request.params;
         const json = await this.NotificationRepository.findById(id);
-        if (json) {
+        if (json && json.userId === currentUserId(request)) {
             reply.status(200).send(json);
         } else {
             reply.status(404).send({ message: 'Notification not found' });
@@ -44,6 +48,10 @@ export class NotificationController {
             Body: Prisma.NotificationUpdateInput}>,
             reply: FastifyReply) => {
         const { id } = request.params;
+        const current = await this.NotificationRepository.findById(id);
+        if (!current || current.userId !== currentUserId(request)) {
+            return reply.status(404).send({ message: 'Notification not found' });
+        }
 
         try {
             const json = await this.NotificationRepository.update(id, request.body);
@@ -59,6 +67,10 @@ export class NotificationController {
             Params: { id: string } }>,
             reply: FastifyReply) => {
         const { id } = request.params;
+        const current = await this.NotificationRepository.findById(id);
+        if (!current || current.userId !== currentUserId(request)) {
+            return reply.status(404).send({ message: 'Notification not found' });
+        }
         const json = await this.NotificationRepository.delete(id);
 
         if (json) {

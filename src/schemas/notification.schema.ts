@@ -14,13 +14,24 @@ export const notificationSchema = {
 
 export const notificationBodySchema = {
   type: "object",
-  required: ["title", "content", "type", "userId"],
+  additionalProperties: false,
+  required: ["title", "content", "type"],
   properties: {
     title: { type: "string" },
     content: { type: "string" },
     readAt: { type: ["string", "null"], format: "date-time" },
     type: { type: "string" },
-    userId: { type: "string" },
+  },
+} as const;
+
+export const notificationUpdateBodySchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    title: { type: "string" },
+    content: { type: "string" },
+    readAt: { type: ["string", "null"], format: "date-time" },
+    type: { type: "string" },
   },
 } as const;
 
@@ -64,7 +75,7 @@ export const putNotificationByIdSchema = {
     tags: ["Notifications"],
     summary: "Update a notification by ID",
     params: notificationIdParamsSchema,
-    body: notificationBodySchema,
+    body: notificationUpdateBodySchema,
     security: [{ bearerAuth: [] }],
     response: { 200: notificationSchema },
   },

@@ -1,4 +1,5 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
+import { currentUserId } from "../utils/currentUser.js";
 import { CommentRepository } from "../repositories/CommentRepository.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AddressController } from "./AddressController.js";
@@ -9,12 +10,15 @@ export class CommentController {
   // POST /eventos
   post = async (
     request: FastifyRequest<{
-      Body: Prisma.CommentCreateInput;
+      Body: Prisma.CommentUncheckedCreateInput;
     }>,
     reply: FastifyReply,
   ) => {
     const comment = request.body;
-    const json = await this.CommentRepository.create(comment);
+    const json = await this.CommentRepository.create({
+      ...comment,
+      authorId: currentUserId(request),
+    });
     reply.status(201).send(json);
   };
 
@@ -49,6 +53,13 @@ export class CommentController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
+    const current = await this.CommentRepository.findById(id);
+    if (!current) {
+      return reply.status(404).send({ message: "Comment not found" });
+    }
+    if (current.authorId !== currentUserId(request)) {
+      return reply.status(403).send({ message: "Somente o autor pode alterar este comentário." });
+    }
 
     try {
       const json = await this.CommentRepository.update(id, request.body);
@@ -66,6 +77,13 @@ export class CommentController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
+    const current = await this.CommentRepository.findById(id);
+    if (!current) {
+      return reply.status(404).send({ message: "Comment not found" });
+    }
+    if (current.authorId !== currentUserId(request)) {
+      return reply.status(403).send({ message: "Somente o autor pode alterar este comentário." });
+    }
     const json = await this.CommentRepository.delete(id);
 
     if (json) {

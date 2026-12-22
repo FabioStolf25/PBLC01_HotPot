@@ -25,9 +25,9 @@ export class JoinRequestController {
 
     // GET /poderes
     get = async (
-            _request: FastifyRequest,
+            request: FastifyRequest,
             reply: FastifyReply) => {
-        const json = await this.joinRequestRepository.findAll();
+        const json = await this.joinRequestRepository.findAllVisibleTo(userIdOf(request));
         reply.status(200).send(json);
     };
 
@@ -37,7 +37,7 @@ export class JoinRequestController {
             Params: { id: string } }>,
             reply: FastifyReply) => {
         const { id } = request.params;
-        const json = await this.joinRequestRepository.findById(id);
+        const json = await this.joinRequestRepository.findVisibleTo(id, userIdOf(request));
         if (json) {
             reply.status(200).send(json);
         } else {
