@@ -39,6 +39,12 @@ const eventDetailsSchema = {
         },
       },
     },
+    organizer: {
+      type: "object",
+      nullable: true,
+      properties: { id: { type: "string" }, name: { type: "string" } },
+    },
+    isOrganizer: { type: "boolean" },
     participantsCount: { type: "integer" },
     registrationStatus: { type: "string", nullable: true },
     registrationOpen: { type: "boolean" },
@@ -73,7 +79,7 @@ export const postRegistrationSchema = {
   schema: {
     ...base,
     tags: ["Events"],
-    summary: "Inscreve o usuário logado no evento",
+    summary: "Inscreve o usuário logado ou, em evento privado, envia o pedido",
     response: {
       201: eventDetailsSchema,
       404: messageSchema,
@@ -88,6 +94,32 @@ export const deleteRegistrationSchema = {
     tags: ["Events"],
     summary: "Cancela a inscrição do usuário logado",
     response: { 200: eventDetailsSchema, 404: messageSchema },
+  },
+};
+
+export const getEventRequestsSchema = {
+  schema: {
+    ...base,
+    tags: ["Events"],
+    summary: "Lista os pedidos pendentes (só para o organizador)",
+    response: {
+      200: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            date: { type: "string", format: "date-time" },
+            user: {
+              type: "object",
+              properties: { id: { type: "string" }, name: { type: "string" } },
+            },
+          },
+        },
+      },
+      403: messageSchema,
+      404: messageSchema,
+    },
   },
 };
 

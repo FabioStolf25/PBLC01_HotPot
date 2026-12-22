@@ -2,6 +2,13 @@ import type { FastifyRequest, FastifyReply } from 'fastify';
 import { EventRepository } from '../repositories/EventRepository.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 
+// O organizador nunca vem do corpo da requisição
+const withoutOrganizer = <T extends object>(body: T) => {
+    const { organizer, organizerId, ...data } =
+        body as T & { organizer?: unknown; organizerId?: unknown };
+    return data;
+};
+
 export class EventController {
     //use funções de seta para manter contexto do atributo
     private eventRepository = new EventRepository();
@@ -11,7 +18,12 @@ export class EventController {
             request: FastifyRequest<{ 
             Body: Prisma.EventCreateInput }>,
             reply: FastifyReply) => {
-        const event = request.body;
+        // Quem cria o evento é o organizador
+        const organizerId = (request as unknown as { user: { id: string } }).user.id;
+        const event = {
+            ...withoutOrganizer(request.body),
+            organizer: { connect: { id: organizerId } },
+        } as Prisma.EventCreateInput;
         const json = await this.eventRepository.create(event);
         reply.status(201).send(json);
     };
@@ -47,7 +59,8 @@ export class EventController {
         const { id } = request.params;
 
         try {
-            const json = await this.eventRepository.update(id, request.body);
+            const data = withoutOrganizer(request.body) as Prisma.EventUpdateInput;
+            const json = await this.eventRepository.update(id, data);
             reply.status(200).send(json);
         } catch (error) {
             reply.status(404).send({ message: 'Event not found' });

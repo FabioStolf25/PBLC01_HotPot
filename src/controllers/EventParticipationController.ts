@@ -47,6 +47,19 @@ export class EventParticipationController {
       .send(await this.repository.findDetails(id, userId));
   };
 
+  // GET /event/events/{id}/requests
+  getRequests = async (request: EventRequest, reply: FastifyReply) => {
+    const { id } = request.params;
+    const event = await this.repository.findOrganizerId(id);
+    if (!event) return reply.status(404).send(NOT_FOUND);
+    if (event.organizerId !== userIdOf(request)) {
+      return reply
+        .status(403)
+        .send({ message: "Só o organizador pode ver os pedidos." });
+    }
+    return reply.status(200).send(await this.repository.findPending(id));
+  };
+
   // GET /event/events/{id}/comments
   getComments = async (request: EventRequest, reply: FastifyReply) => {
     const { id } = request.params;

@@ -89,6 +89,7 @@ async function main() {
 			description: 'Encontro casual com atividades ao ar livre.',
 			status: 'Active',
 			type: 'HANGOUT',
+			organizer: { connect: { id: usuarioAna.id } },
 			privacy: 'Public',
 			guestsLimit: 20,
 			interests: {
@@ -114,7 +115,8 @@ async function main() {
 			description: 'Evento social com comidas e música ao vivo.',
 			status: 'Approved',
 			type: 'SOCIAL',
-			privacy: 'Public',
+			organizer: { connect: { id: usuarioEmpresa.id } },
+			privacy: 'Private',
 			ticketPrice: 75.9,
 			lots: 3,
 			biometryRequired: true,

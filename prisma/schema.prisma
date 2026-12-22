@@ -98,6 +98,7 @@ model User {
 
   realTimeLocation   RealTimeLocation?
   joinRequests       JoinRequest[]
+  organizedEvents    Event[]           @relation("OrganizedEvents")
   interests          Interest[]        @relation("UserInterests")
   notifications      Notification[]
   eventTickets       EventTicket[]
@@ -140,6 +141,11 @@ model Event {
   lots                  Int?
   biometryRequired      Boolean?
   idIntegracaoPagamento String?
+
+  organizerId String?
+  organizer   User?   @relation("OrganizedEvents", fields: [organizerId], references: [id], onDelete: SetNull)
+
+  @@index([organizerId])
 }
 
 model Address {

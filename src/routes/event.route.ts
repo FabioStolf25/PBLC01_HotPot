@@ -12,6 +12,7 @@ import {
   deleteRegistrationSchema,
   getEventCommentsSchema,
   getEventDetailsSchema,
+  getEventRequestsSchema,
   postEventCommentSchema,
   postRegistrationSchema,
 } from "../schemas/eventparticipation.schema";
@@ -41,6 +42,11 @@ async function eventRoutes(fastify: FastifyInstance) {
     "/events/:id/registration",
     deleteRegistrationSchema,
     eventParticipationController.deleteRegistration,
+  );
+  fastify.get(
+    "/events/:id/requests",
+    getEventRequestsSchema,
+    eventParticipationController.getRequests,
   );
   fastify.get(
     "/events/:id/comments",
