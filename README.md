@@ -73,4 +73,19 @@ Crie uma conta em `http://localhost:5173/cadastro` ou use um usuário de exemplo
 A inteligência artificial foi usada neste projeto para:
 
 - unir os projetos de back-end e front-end, antes separados, no mesmo repositório;
+- criar a página inicial, com header, footer e carrossel de fotos, e a página do evento, com inscrição, aprovação de pedidos em eventos privados e comentários;
+- criar a proteção de dados da API, descrita abaixo;
 - auxiliar na escrita deste README.
+
+### Dados protegidos
+
+| Dados | Proteção |
+| --- | --- |
+| Biometria (`biometryToken`) | Nunca é devolvida nas respostas da API |
+| CPF | Visível somente para o próprio usuário |
+| Conta | Alterada ou excluída somente pelo próprio usuário |
+| Mensagens | Vistas somente por remetente e destinatário; alteradas ou excluídas somente pelo remetente |
+| Ingressos, notificações e localização | Vistos, alterados ou excluídos somente pelo próprio usuário |
+| Pedidos de inscrição | Vistos somente por quem pediu e pelo organizador do evento, que é o único que pode aprová-los ou recusá-los |
+| Comentários | Alterados ou excluídos somente pelo autor |
+| Eventos e seus endereços | Alterados ou excluídos somente pelo organizador |
