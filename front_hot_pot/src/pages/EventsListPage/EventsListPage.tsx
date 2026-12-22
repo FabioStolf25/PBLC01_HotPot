@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
   Alert,
   Box,
@@ -9,6 +10,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  Link,
   MenuItem,
   Paper,
   Snackbar,
@@ -54,6 +56,7 @@ function toDatetimeLocal(iso: string): string {
 
 export const EventsListPage = () => {
   const basePath = "/event/events";
+  const navigate = useNavigate();
   const { items, loading, error, fetchAll, fetchById, update, remove } =
     useCrudList<EventItem>(basePath);
 
@@ -192,9 +195,23 @@ export const EventsListPage = () => {
               </TableHead>
               <TableBody>
                 {rows.map((event) => (
-                  <TableRow key={event.id}>
+                  <TableRow
+                    key={event.id}
+                    hover
+                    onClick={() => navigate(`/eventos/${event.id}`)}
+                    sx={{ cursor: "pointer" }}
+                  >
                     <TableCell>{event.id}</TableCell>
-                    <TableCell>{event.title}</TableCell>
+                    <TableCell>
+                      <Link
+                        component={RouterLink}
+                        to={`/eventos/${event.id}`}
+                        color="inherit"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {event.title}
+                      </Link>
+                    </TableCell>
                     <TableCell>
                       {Number.isNaN(new Date(event.date).getTime())
                         ? event.date
@@ -202,7 +219,10 @@ export const EventsListPage = () => {
                     </TableCell>
                     <TableCell>{event.status}</TableCell>
                     <TableCell>{event.type}</TableCell>
-                    <TableCell align="right">
+                    <TableCell
+                      align="right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <IconButton
                         aria-label="Editar"
                         onClick={() => setEditing(event)}

@@ -7,6 +7,14 @@ import {
   postEventSchema,
   putEventByIdSchema,
 } from "../schemas/event.schema";
+import { eventParticipationController } from "../controllers/EventParticipationController";
+import {
+  deleteRegistrationSchema,
+  getEventCommentsSchema,
+  getEventDetailsSchema,
+  postEventCommentSchema,
+  postRegistrationSchema,
+} from "../schemas/eventparticipation.schema";
 
 async function eventRoutes(fastify: FastifyInstance) {
   fastify.get("/events", getEventsSchema, eventController.get);
@@ -17,6 +25,32 @@ async function eventRoutes(fastify: FastifyInstance) {
     "/events/:id",
     deleteEventByIdSchema,
     eventController.deleteParamId,
+  );
+
+  fastify.get(
+    "/events/:id/details",
+    getEventDetailsSchema,
+    eventParticipationController.getDetails,
+  );
+  fastify.post(
+    "/events/:id/registration",
+    postRegistrationSchema,
+    eventParticipationController.postRegistration,
+  );
+  fastify.delete(
+    "/events/:id/registration",
+    deleteRegistrationSchema,
+    eventParticipationController.deleteRegistration,
+  );
+  fastify.get(
+    "/events/:id/comments",
+    getEventCommentsSchema,
+    eventParticipationController.getComments,
+  );
+  fastify.post(
+    "/events/:id/comments",
+    postEventCommentSchema,
+    eventParticipationController.postComment,
   );
 }
 

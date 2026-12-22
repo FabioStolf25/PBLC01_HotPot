@@ -1,6 +1,9 @@
 import { prisma } from "../lib/prisma"
 import argon2 from "argon2"
 
+// Datas relativas, para que os eventos de exemplo continuem abertos a inscrições
+const daquiADias = (dias: number) => new Date(Date.now() + dias * 24 * 60 * 60 * 1000)
+
 async function main() {
 	console.log('Iniciando o seed...')
 	const senhaHash = await argon2.hash('123456');
@@ -82,7 +85,7 @@ async function main() {
 	const eventoHangout = await prisma.event.create({
 		data: {
 			title: 'Encontro no Parque',
-			date: new Date('2026-07-20T14:00:00.000Z'),
+			date: daquiADias(30),
 			description: 'Encontro casual com atividades ao ar livre.',
 			status: 'Active',
 			type: 'HANGOUT',
@@ -107,7 +110,7 @@ async function main() {
 	const eventoSocial = await prisma.event.create({
 		data: {
 			title: 'Festival Gastronômico',
-			date: new Date('2026-08-05T19:30:00.000Z'),
+			date: daquiADias(45),
 			description: 'Evento social com comidas e música ao vivo.',
 			status: 'Approved',
 			type: 'SOCIAL',
