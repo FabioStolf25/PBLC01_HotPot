@@ -4,27 +4,40 @@ export const addressSchema = {
     id: { type: 'string' },
     street: { type: 'string' },
     number: { type: 'string' },
-    complement: { type: 'string' },
-    neighborhood: { type: 'string' },
     city: { type: 'string' },
     state: { type: 'string' },
     country: { type: 'string' },
-    postalCode: { type: 'string' },
+    cep: { type: 'string' },
+    eventId: { type: 'string' },
   },
 } as const;
 
 export const addressBodySchema = {
   type: 'object',
-  required: ['street', 'number', 'neighborhood', 'city', 'state', 'country', 'postalCode'],
+  additionalProperties: false,
+  required: ['street', 'number', 'city', 'state', 'country', 'cep', 'eventId'],
   properties: {
     street: { type: 'string' },
     number: { type: 'string' },
-    complement: { type: 'string' },
-    neighborhood: { type: 'string' },
     city: { type: 'string' },
     state: { type: 'string' },
     country: { type: 'string' },
-    postalCode: { type: 'string' },
+    cep: { type: 'string' },
+    eventId: { type: 'string' },
+  },
+} as const;
+
+export const addressUpdateBodySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['street', 'number', 'city', 'state', 'country', 'cep'],
+  properties: {
+    street: { type: 'string' },
+    number: { type: 'string' },
+    city: { type: 'string' },
+    state: { type: 'string' },
+    country: { type: 'string' },
+    cep: { type: 'string' },
   },
 } as const;
 
@@ -70,7 +83,7 @@ export const putAddressByIdSchema = {
     tags: ['Addresses'],
     summary: 'Atualiza um endereço pelo ID',
     params: addressIdParamsSchema,
-    body: addressBodySchema,
+    body: addressUpdateBodySchema,
     security: [{ bearerAuth: [] }],
     response: { 200: addressSchema },
   },

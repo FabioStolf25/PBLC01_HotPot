@@ -8,7 +8,7 @@ export class CommentRepository {
   public async findById(id: string): Promise<Comment | null> {
     return prisma.comment.findUnique({ where: { id: id } });
   }
-  public async create(data: Prisma.CommentCreateInput): Promise<Comment> {
+  public async create(data: Prisma.CommentUncheckedCreateInput): Promise<Comment> {
     return prisma.comment.create({ data });
   }
   public async update(

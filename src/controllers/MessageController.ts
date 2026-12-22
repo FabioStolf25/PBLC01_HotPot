@@ -1,4 +1,5 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
+import { currentUserId } from "../utils/currentUser.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { MessageRepository } from "../repositories/MessageRepository.js";
 
@@ -8,18 +9,21 @@ export class MessageController {
   // POST /eventos
   post = async (
     request: FastifyRequest<{
-      Body: Prisma.MessageCreateInput;
+      Body: Prisma.MessageUncheckedCreateInput;
     }>,
     reply: FastifyReply,
   ) => {
     const message = request.body;
-    const json = await this.MessageRepository.create(message);
+    const json = await this.MessageRepository.create({
+      ...message,
+      senderId: currentUserId(request),
+    });
     reply.status(201).send(json);
   };
 
   // GET /poderes
-  get = async (_request: FastifyRequest, reply: FastifyReply) => {
-    const json = await this.MessageRepository.findAll();
+  get = async (request: FastifyRequest, reply: FastifyReply) => {
+    const json = await this.MessageRepository.findAllByUser(currentUserId(request));
     reply.status(200).send(json);
   };
 
@@ -31,8 +35,9 @@ export class MessageController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
+    const userId = currentUserId(request);
     const json = await this.MessageRepository.findById(id);
-    if (json) {
+    if (json && [json.senderId, json.receiverId].includes(userId)) {
       reply.status(200).send(json);
     } else {
       reply.status(404).send({ message: "Message not found" });
@@ -48,6 +53,14 @@ export class MessageController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
+    const userId = currentUserId(request);
+    const current = await this.MessageRepository.findById(id);
+    if (!current || ![current.senderId, current.receiverId].includes(userId)) {
+      return reply.status(404).send({ message: "Message not found" });
+    }
+    if (current.senderId !== userId) {
+      return reply.status(403).send({ message: "Somente o remetente pode alterar esta mensagem." });
+    }
 
     try {
       const json = await this.MessageRepository.update(id, request.body);
@@ -65,6 +78,14 @@ export class MessageController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
+    const userId = currentUserId(request);
+    const current = await this.MessageRepository.findById(id);
+    if (!current || ![current.senderId, current.receiverId].includes(userId)) {
+      return reply.status(404).send({ message: "Message not found" });
+    }
+    if (current.senderId !== userId) {
+      return reply.status(403).send({ message: "Somente o remetente pode alterar esta mensagem." });
+    }
     const json = await this.MessageRepository.delete(id);
 
     if (json) {

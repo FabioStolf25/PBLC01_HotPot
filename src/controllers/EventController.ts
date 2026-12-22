@@ -1,6 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { EventRepository } from '../repositories/EventRepository.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { currentUserId } from '../utils/currentUser.js';
 
 // O organizador nunca vem do corpo da requisição
 const withoutOrganizer = <T extends object>(body: T) => {
@@ -19,7 +20,7 @@ export class EventController {
             Body: Prisma.EventCreateInput }>,
             reply: FastifyReply) => {
         // Quem cria o evento é o organizador
-        const organizerId = (request as unknown as { user: { id: string } }).user.id;
+        const organizerId = currentUserId(request);
         const event = {
             ...withoutOrganizer(request.body),
             organizer: { connect: { id: organizerId } },
@@ -57,6 +58,13 @@ export class EventController {
             Body: Prisma.EventUpdateInput}>,
             reply: FastifyReply) => {
         const { id } = request.params;
+        const current = await this.eventRepository.findById(id);
+        if (!current) {
+            return reply.status(404).send({ message: 'Event not found' });
+        }
+        if (current.organizerId !== currentUserId(request)) {
+            return reply.status(403).send({ message: 'Somente o organizador pode alterar este evento.' });
+        }
 
         try {
             const data = withoutOrganizer(request.body) as Prisma.EventUpdateInput;
@@ -73,6 +81,13 @@ export class EventController {
             Params: { id: string } }>,
             reply: FastifyReply) => {
         const { id } = request.params;
+        const current = await this.eventRepository.findById(id);
+        if (!current) {
+            return reply.status(404).send({ message: 'Event not found' });
+        }
+        if (current.organizerId !== currentUserId(request)) {
+            return reply.status(403).send({ message: 'Somente o organizador pode alterar este evento.' });
+        }
         const json = await this.eventRepository.delete(id);
 
         if (json) {

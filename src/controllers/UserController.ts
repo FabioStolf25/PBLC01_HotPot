@@ -2,7 +2,16 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import argon2 from "argon2";
 import crypto from "node:crypto";
 import { UserRepository } from "../repositories/UserRepository.js";
-import type { Prisma } from "../../generated/prisma/client.js";
+import type { Prisma, User } from "../../generated/prisma/client.js";
+import { currentUserId } from "../utils/currentUser.js";
+
+// Senha e biometria nunca saem da API; o CPF só aparece para o próprio usuário
+const toOwner = ({ password: _p, biometryToken: _b, ...user }: User) => user;
+const toOthers = ({ cpf: _c, ...user }: ReturnType<typeof toOwner>) => user;
+const visibleTo = (viewerId: string, user: User) =>
+  user.id === viewerId ? toOwner(user) : toOthers(toOwner(user));
+
+const FORBIDDEN = { message: "Você só pode alterar a sua própria conta." };
 
 export class UserController {
   //use funções de seta para manter contexto do atributo
@@ -28,20 +37,18 @@ export class UserController {
     };
 
     try {
-      const { password: _password, ...json } =
-        await this.userRepository.create(data);
-      reply.status(201).send(json);
+      const user = await this.userRepository.create(data);
+      reply.status(201).send(toOwner(user));
     } catch (error) {
       reply.status(409).send({ message: "Email, CPF ou CNPJ já cadastrado." });
     }
   };
 
   // GET /usuarios
-  get = async (_request: FastifyRequest, reply: FastifyReply) => {
+  get = async (request: FastifyRequest, reply: FastifyReply) => {
     const users = await this.userRepository.findAll();
-    reply.status(200).send(
-      users.map(({ password: _password, ...user }) => user),
-    );
+    const viewerId = currentUserId(request);
+    reply.status(200).send(users.map((user) => visibleTo(viewerId, user)));
   };
 
   // GET /usuarios/{id}
@@ -54,8 +61,7 @@ export class UserController {
     const { id } = request.params;
     const json = await this.userRepository.findById(id);
     if (json) {
-      const { password: _password, ...user } = json;
-      reply.status(200).send(user);
+      reply.status(200).send(visibleTo(currentUserId(request), json));
     } else {
       reply.status(404).send({ message: "User not found" });
     }
@@ -70,6 +76,9 @@ export class UserController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
+    if (id !== currentUserId(request)) {
+      return reply.status(403).send(FORBIDDEN);
+    }
     const { password, ...rest } = request.body;
 
     const data: Prisma.UserUpdateInput = password
@@ -78,8 +87,7 @@ export class UserController {
 
     try {
       const json = await this.userRepository.update(id, data);
-      const { password: _password, ...user } = json;
-      reply.status(200).send(user);
+      reply.status(200).send(toOwner(json));
     } catch (error) {
       reply.status(404).send({ message: "User not found" });
     }
@@ -93,11 +101,13 @@ export class UserController {
     reply: FastifyReply,
   ) => {
     const { id } = request.params;
+    if (id !== currentUserId(request)) {
+      return reply.status(403).send(FORBIDDEN);
+    }
     const json = await this.userRepository.delete(id);
 
     if (json) {
-      const { password: _password, ...user } = json;
-      reply.status(200).send(user);
+      reply.status(200).send(toOwner(json));
     } else {
       reply.status(404).send({ message: "User not found" });
     }

@@ -30,6 +30,7 @@ import { PageHeader } from "../../components/PageHeader/PageHeader";
 import { ConfirmDialog } from "../../components/ConfirmDialog/ConfirmDialog";
 import { EventForm, type EventFormData } from "../../components/EventForm/EventForm";
 import { useCrudList } from "../../hooks/useCrudList";
+import { useAuth } from "../../auth/AuthContext";
 import api from "../../api/axios";
 import "./EventsListPage.css";
 
@@ -41,6 +42,7 @@ interface EventItem {
   status: string;
   type: string;
   privacy?: string | null;
+  organizerId?: string | null;
 }
 
 const statusOptions = ["Pending", "Approved", "Declined", "Active", "Inactive"];
@@ -57,6 +59,7 @@ function toDatetimeLocal(iso: string): string {
 export const EventsListPage = () => {
   const basePath = "/event/events";
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { items, loading, error, fetchAll, fetchById, update, remove } =
     useCrudList<EventItem>(basePath);
 
@@ -223,18 +226,22 @@ export const EventsListPage = () => {
                       align="right"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <IconButton
-                        aria-label="Editar"
-                        onClick={() => setEditing(event)}
-                      >
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton
-                        aria-label="Remover"
-                        onClick={() => setDeletingId(event.id)}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
+                      {user && event.organizerId === user.id && (
+                        <>
+                          <IconButton
+                            aria-label="Editar"
+                            onClick={() => setEditing(event)}
+                          >
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton
+                            aria-label="Remover"
+                            onClick={() => setDeletingId(event.id)}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

@@ -8,7 +8,7 @@ export class AddressRepository {
   public async findById(id: string): Promise<Address | null> {
     return prisma.address.findUnique({ where: { id: id } });
   }
-  public async create(data: Prisma.AddressCreateInput): Promise<Address> {
+  public async create(data: Prisma.AddressUncheckedCreateInput): Promise<Address> {
     return prisma.address.create({ data });
   }
   public async update(
